@@ -9,7 +9,7 @@ import { Avatar, Brand } from '@mashoor/shared/ui'
 import TemplatesPage from '@legacy-admin/pages/TemplatesPage.jsx'
 import TemplateEditorPage from '@legacy-admin/pages/TemplateEditorPage.jsx'
 import { InspectionPrintPage } from '@prototype/InspectionPrintPage.jsx'
-import { LiveIndicator, LiveProvider } from '@prototype/live.jsx'
+import { LiveProvider } from '@prototype/live.jsx'
 // Copies of the existing inspection list and detail pages with a live refetch.
 import InspectionsPage from './pages/InspectionsPage.jsx'
 import InspectionDetailPage from './pages/InspectionDetailPage.jsx'
@@ -20,11 +20,14 @@ import { api, diagramUrl } from './api.js'
 
 // Inspection scope only: the catalog (categories, listings) stays in the
 // existing admin site and is not part of this prototype's navigation.
-// "Vendors" is the system's current wording for client organisations (handover C7).
+// Routes keep "vendors" (the API's name for client organisations, handover C7);
+// only the label says "Clients".
 const NAV = [
-  { to: '/inspections', label: 'Inspections', icon: 'check' },
-  { to: '/vendors', label: 'Vendors (organisations)', icon: 'store' },
-  { to: '/templates', label: 'Checklist templates', icon: 'edit' },
+  { group: 'Manage', items: [
+    { to: '/inspections', label: 'Inspections', icon: 'check' },
+    { to: '/vendors', label: 'Clients', icon: 'store' },
+  ] },
+  { group: 'Setup', items: [{ to: '/templates', label: 'Checklist templates', icon: 'edit' }] },
 ]
 
 // Sidebar layout from the existing admin site. Below 960px the sidebar is an
@@ -90,26 +93,31 @@ function Layout() {
             <Icon name="close" />
           </button>
         </div>
+        <div style={{ padding: '0 var(--space-2)' }}>
+          <span className="proto-tag" style={{ marginLeft: 0 }}>
+            Prototype · demo data
+          </span>
+        </div>
         <nav className="nav-section" aria-label="Main">
-          <span className="nav-label">
-            Manage <span className="proto-tag">Prototype · demo data</span>
-          </span>
-          <span className="nav-label">
-            <LiveIndicator />
-          </span>
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} className="nav-link">
-              <Icon name={item.icon} />
-              {item.label}
-            </NavLink>
-          ))}
+          {NAV.map(({ group, items }) => [
+            <span key={group} className="nav-label">
+              {group}
+            </span>,
+            ...items.map((item) => (
+              <NavLink key={item.to} to={item.to} className="nav-link">
+                <Icon name={item.icon} />
+                {item.label}
+              </NavLink>
+            )),
+          ])}
         </nav>
         <div className="sidebar-foot">
-          <div className="user-chip">
+          {/* Email on hover only: it tells apart accounts with similar names without taking sidebar space. */}
+          <div className="user-chip" title={session.user.email}>
             <Avatar name={session.user.name} />
             <span className="user-chip-text">
               <strong>{session.user.name}</strong>
-              <span>{session.user.email}</span>
+              <span>Admin account</span>
             </span>
           </div>
           <button type="button" className="btn btn-sm" onClick={logout}>
@@ -133,8 +141,8 @@ export default function App() {
         path="/login"
         element={
           <LoginPage
-            title="Staff sign in"
-            subtitle="Mashhor vehicle inspections — staff sign in with their email address. Prototype with fictional demo data."
+            title="Admin sign in"
+            subtitle="Mashhor office accounts sign in with their email address. Prototype with fictional demo data."
             brandSub="Inspections Admin"
             home="/inspections"
           />
