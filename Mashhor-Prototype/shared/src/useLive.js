@@ -25,6 +25,22 @@ export function useLiveVersion(inspectionId) {
   return state
 }
 
+const LIVE_TEXT = {
+  created: 'the Mashhor office created this inspection.',
+  updated: 'the Mashhor office corrected or reassigned this inspection.',
+  saved: 'the inspector saved a draft.',
+  submitted: 'the inspector submitted a new revision.',
+  returned: 'the client requested a re-check.',
+  verified: 'the client verified it and forwarded it for approval.',
+  signed: 'a sign-off was confirmed.',
+  approved: 'the inspection was approved.',
+}
+
+/** What a live update means, in words (null for reconnects and access changes). */
+export function liveText(event) {
+  return event?.type === 'inspection' ? (LIVE_TEXT[event.action] ?? 'it changed.') : null
+}
+
 /** Connection state for a small indicator: 'connecting' | 'live' | 'offline'. */
 export function useLiveStatus() {
   return use(LiveContext)?.status ?? 'offline'

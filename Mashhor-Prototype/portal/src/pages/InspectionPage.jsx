@@ -17,8 +17,9 @@ import { buildSummary, hasRemarks, progress, statusTone, submitProblems } from '
 import { ChecklistForm } from '@mashoor/shared/ChecklistForm'
 import { EventTimeline, InspectionStatusBadge, RevisionHistory, SignoffPanel, SummarySection } from '@mashoor/shared/InspectionView'
 import { Alert, ConfirmDialog, EmptyState, Field, Loading, Modal, PageHeader } from '@mashoor/shared/ui'
-import { useLiveVersion } from '@prototype/useLive.js'
+import { liveText, useLiveVersion } from '@prototype/useLive.js'
 import { JourneyStrip } from '@prototype/JourneyStrip.jsx'
+import { Fold } from '@prototype/Fold.jsx'
 import { api, diagramUrl } from '../api.js'
 
 export default function InspectionPage() {
@@ -315,20 +316,6 @@ export default function InspectionPage() {
   )
 }
 
-// Collapsible side-column card (native <details>). Shared cards placed inside
-// lose their own frame and heading in CSS; the summary line replaces them.
-function Fold({ title, meta, defaultOpen = false, children }) {
-  return (
-    <details className="card proto-fold" open={defaultOpen}>
-      <summary>
-        <span className="proto-fold-title">{title}</span>
-        {meta && <span className="proto-fold-meta">{meta}</span>}
-      </summary>
-      {children}
-    </details>
-  )
-}
-
 // Keys of checklist items that need a reviewer's attention: a defect or
 // missing mark (by the legend's meaning), or any remark / action text.
 function issueKeys(definition, answers) {
@@ -375,21 +362,6 @@ function IssueFilter({ definition, answers, children }) {
       </div>
     </>
   )
-}
-
-// What a live update means, in words (null for reconnects and access changes).
-const LIVE_TEXT = {
-  created: 'the Mashhor office created this inspection.',
-  updated: 'the Mashhor office corrected or reassigned this inspection.',
-  saved: 'the inspector saved a draft.',
-  submitted: 'the inspector submitted a new revision.',
-  returned: 'the client requested a re-check.',
-  verified: 'the client verified it and forwarded it for approval.',
-  signed: 'a sign-off was confirmed.',
-  approved: 'the inspection was approved.',
-}
-function liveText(event) {
-  return event?.type === 'inspection' ? (LIVE_TEXT[event.action] ?? 'it changed.') : null
 }
 
 // The inspector's editable form: draft save (nothing required) and submit

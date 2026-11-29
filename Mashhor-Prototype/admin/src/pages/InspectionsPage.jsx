@@ -55,7 +55,7 @@ export default function InspectionsPage() {
     <>
       <PageHeader
         title="Inspections"
-        description="Vehicle inspection checklists assigned to vendor inspectors, through client verification and Head of Operation approval."
+        description="Every client’s vehicle checklists, from assignment to Head of Operation approval."
         actions={
           <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
             <Icon name="plus" /> New inspection
@@ -64,29 +64,36 @@ export default function InspectionsPage() {
       />
       {error && <Alert tone="danger">{error}</Alert>}
       <section className="card" aria-label="Inspections">
-        <div className="toolbar">
-          <div className="field">
-            <label className="field-label" htmlFor="insp-company">
-              Vendor / company
-            </label>
+        {/* Status tabs as in the Portal; no counts, the Admin list endpoint doesn't return them. */}
+        {/* The divider sits on the whole bar, not just the tabs, so it stays under the Client filter when the bar wraps on phones. */}
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '0 1rem', flexWrap: 'wrap', padding: '0 1.5rem', borderBottom: '1px solid var(--border)' }}>
+          <nav className="tabs" aria-label="Filter by status" style={{ flex: '1 1 auto', minWidth: 0, borderBottom: 'none' }}>
+            {[['', 'All'], ...Object.entries(INSPECTION_STATUS).map(([k, v]) => [k, v.label])].map(([value, label]) => (
+              <Link
+                key={value || 'all'}
+                to={`/inspections${value ? `?status=${value}` : ''}`}
+                className={`tab${status === value ? ' active' : ''}`}
+                aria-current={status === value ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault()
+                  update({ status: value })
+                }}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <label className="field-label" htmlFor="insp-company" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0', whiteSpace: 'nowrap' }}>
+            Client
             <select id="insp-company" className="select" value={params.get('companyId') ?? ''} onChange={(e) => update({ companyId: e.target.value })}>
-              <option value="">All companies</option>
+              <option value="">All clients</option>
               {vendors.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
                 </option>
               ))}
             </select>
-          </div>
-        </div>
-        <div className="toolbar" style={{ alignItems: 'center' }}>
-          <div className="chips" role="group" aria-label="Filter by status">
-            {[['', 'All'], ...Object.entries(INSPECTION_STATUS).map(([k, v]) => [k, v.label])].map(([value, label]) => (
-              <button key={value || 'all'} type="button" className="chip" aria-pressed={status === value} onClick={() => update({ status: value })}>
-                {label}
-              </button>
-            ))}
-          </div>
+          </label>
         </div>
         {!result && !error && <Loading />}
         {result?.inspections.length === 0 && (
@@ -109,10 +116,13 @@ export default function InspectionsPage() {
                 <thead>
                   <tr>
                     <th scope="col">Vehicle</th>
-                    <th scope="col">Company</th>
+                    <th scope="col">Client</th>
                     <th scope="col">Inspector</th>
                     <th scope="col">Status</th>
                     <th scope="col">Updated</th>
+                    <th scope="col">
+                      <span className="visually-hidden">Open</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -129,13 +139,19 @@ export default function InspectionsPage() {
                           </span>
                         </span>
                       </td>
-                      <td data-label="Company">{i.companyName}</td>
+                      <td data-label="Client">{i.companyName}</td>
                       <td data-label="Inspector">{i.inspector?.name ?? '—'}</td>
                       <td data-label="Status">
                         <InspectionStatusBadge status={i.status} />
                       </td>
                       <td data-label="Updated" className="num subtle" style={{ whiteSpace: 'nowrap' }}>
                         {formatDay(i.updatedAt)}
+                      </td>
+                      {/* White, not primary: nothing on this list is waiting on the office. */}
+                      <td data-label="" style={{ textAlign: 'right' }}>
+                        <Link className="btn btn-sm" to={`/inspections/${i.id}`}>
+                          View
+                        </Link>
                       </td>
                     </tr>
                   ))}
