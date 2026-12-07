@@ -1,0 +1,28 @@
+import type { Settings } from '@/types';
+
+export const defaultSettings: Settings = {
+  businessName: 'Gamer Tavern Café',
+  businessPhone: '+673 222 0101',
+  businessEmail: 'hello@example.com',
+  businessAddress: 'Unit 3, Simpang 88, Jalan Gadong, Bandar Seri Begawan BE1318',
+  registrationNo: 'RC/00012345',
+  currency: 'BND',
+  receiptHeader: 'Thank you for visiting!',
+  receiptFooter: 'Goods sold are not refundable without a receipt.',
+  receiptShowLogo: true,
+  receiptShowCustomer: true,
+  receiptShowCashier: true,
+  paymentMethods: { cash: true, card: true, qr: true, bank: true },
+  splitPaymentEnabled: true,
+  taxEnabled: false,
+  taxName: 'Service tax',
+  taxRateBp: 500,
+  appearance: 'light',
+  language: 'en',
+  printerEnabled: false,
+  printerPaperWidth: '80mm',
+  printerAutoPrint: false,
+  scannerEnabled: true,
+  scannerMode: 'keyboard',
+  scannerSuffix: 'enter',
+};
